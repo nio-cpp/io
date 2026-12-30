@@ -218,7 +218,7 @@ One value, or just a wakeup for T = void, from any thread to one coroutine. A se
 
     // the one who waits
     io::oneshot<std::string> line;
-    std::thread([sender = line.take_sender()] mutable {
+    std::thread([sender = line.take_sender()]() mutable {
         (void) std::move(sender).send(read_line()); // the one who sends
     }).detach();
     std::expected<std::string, io::errc> got = co_await line.wait(e);

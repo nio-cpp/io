@@ -33,7 +33,7 @@ TEST_F(Io, OneshotGivesWhatAnotherThreadSends)
         co_await e.jump_to_return_void();
         io::oneshot<std::string> line;
         bool taken = false;
-        std::jthread sender([sender = line.take_sender(), &taken] mutable {
+        std::jthread sender([sender = line.take_sender(), &taken]() mutable {
             std::this_thread::sleep_for(10ms);
             taken = std::move(sender).send("hello");
         });
@@ -66,7 +66,7 @@ TEST_F(Io, OneshotOfVoidWakes)
     [](io::executor& e, result<std::expected<void, io::errc>>& got) -> io::bg_task {
         co_await e.jump_to_return_void();
         io::oneshot<> wakeup;
-        std::jthread sender([sender = wakeup.take_sender()] mutable { (void) std::move(sender).send(); });
+        std::jthread sender([sender = wakeup.take_sender()]() mutable { (void) std::move(sender).send(); });
         got.set(co_await wakeup.wait(e));
     }(e, got);
 
