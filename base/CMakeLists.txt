@@ -15,6 +15,10 @@ add_library(nio::io::base ALIAS nio-io-base)
 target_include_directories(nio-io-base PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>)
 target_link_libraries(nio-io-base PUBLIC nio::core::base nio::core::os kelcoro::kelcorolib Boost::headers)
 target_compile_options(nio-io-base PRIVATE -Wall -Wextra -Werror)
+if(WIN32)
+    # PUBLIC: the headers call max() of std, which the macros of windows.h would replace
+    target_compile_definitions(nio-io-base PUBLIC NOMINMAX)
+endif()
 # PUBLIC: the headers need the flag too, the installed targets carry it to the consumer
 include(${PROJECT_SOURCE_DIR}/cmake/stop-token.cmake)
 target_compile_options(nio-io-base PUBLIC ${NIO_IO_STOP_TOKEN_OPTIONS})
